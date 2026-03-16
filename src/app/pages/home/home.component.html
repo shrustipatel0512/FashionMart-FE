@@ -1,0 +1,176 @@
+<section class="hero-banner">
+  <div class="banner-slider">
+    @for (slide of bannerSlides; track $index) {
+      <div class="slide" [class.active]="$index === currentSlide">
+        <div class="slide-bg" [style.backgroundImage]="'url(' + slide.image + ')'"></div>
+        <div class="slide-overlay"></div>
+        <div class="slide-content container">
+          <div class="decorative-line fade-in-up"></div>
+          <h1 class="title fade-in-up">
+            <span class="title-highlight">{{ slide.title.split(' ')[0] }}</span> 
+            {{ slide.title.substring(slide.title.indexOf(' ') + 1) }}
+          </h1>
+          <p class="fade-in-up">{{ slide.subtitle }}</p>
+          <a routerLink="/products" class="btn-creative fade-in-up">
+            <span>{{ slide.cta }}</span>
+            <div class="icon-circle"><i class="fas fa-arrow-right"></i></div>
+          </a>
+        </div>
+      </div>
+    }
+    <button class="slider-btn prev" (click)="prevSlide()" id="banner-prev">
+      <div class="btn-inner"><i class="fas fa-arrow-left"></i></div>
+    </button>
+    <button class="slider-btn next" (click)="nextSlide()" id="banner-next">
+      <div class="btn-inner"><i class="fas fa-arrow-right"></i></div>
+    </button>
+    
+    <div class="hero-shape-divider">
+      <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+          <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" class="shape-fill"></path>
+      </svg>
+    </div>
+
+    <div class="slider-dots">
+      @for (slide of bannerSlides; track $index) {
+        <div class="dot-wrapper" [class.active]="$index === currentSlide" (click)="currentSlide = $index">
+          <svg class="progress-ring" width="24" height="24">
+            <circle class="progress-ring__circle" stroke="white" stroke-width="2" fill="transparent" r="10" cx="12" cy="12"/>
+          </svg>
+          <span class="dot"></span>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="creative-collections-section">
+  <div class="container">
+    <div class="section-header center">
+      <span class="eyebrow">Discover</span>
+      <h2 class="decorative-title">Curated <span>Collections</span></h2>
+      <div class="title-accent"></div>
+    </div>
+    <div class="collection-bento">
+      <div class="bento-item large bento-1">
+        <div class="bento-bg" style="background-image: url('https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=800&q=80')"></div>
+        <div class="bento-content">
+          <h3>Women's Fashion</h3>
+          <a routerLink="/products" [queryParams]="{category: 'women'}" class="bento-link">Shop Collection <i class="fas fa-long-arrow-alt-right"></i></a>
+        </div>
+      </div>
+      <div class="bento-item bento-2">
+        <div class="bento-bg" style="background-image: url('https://images.unsplash.com/photo-1490578474895-699cd4e2cf59?w=600&q=80')"></div>
+        <div class="bento-content">
+          <h3>Summer Sale</h3>
+          <span class="bento-badge">Up to 40% Off</span>
+        </div>
+      </div>
+      <div class="bento-item bento-3">
+        <div class="bento-bg" style="background-image: url('https://images.unsplash.com/photo-1520975954732-57dd22299614?w=600&q=80')"></div>
+        <div class="bento-content">
+          <h3>Accessories</h3>
+          <a routerLink="/products" class="bento-link">Shop Now <i class="fas fa-long-arrow-alt-right"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="categories-section">
+  <div class="container">
+    <h2 class="section-title">Shop by Category</h2>
+    <p class="section-subtitle">Explore our curated fashion collections</p>
+    <div class="categories-grid">
+      @for (cat of categories; track cat.id) {
+        <a [routerLink]="['/products']" [queryParams]="{category: cat.id}" class="category-card glass-card" [attr.id]="'cat-' + cat.id">
+          <div class="cat-img-wrap">
+            <img [src]="cat.imageUrl" [alt]="cat.name" loading="lazy">
+          </div>
+          <div class="cat-info">
+            <h3>{{ cat.name }}</h3>
+            <span>{{ cat.productCount }} Products</span>
+          </div>
+        </a>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="trending-section">
+  <div class="container">
+    <h2 class="section-title">Trending Now</h2>
+    <p class="section-subtitle">Must-have fashion picks just for you</p>
+    @if (loading) {
+      <div class="loading-grid">
+        @for (i of [1,2,3,4]; track i) {
+          <div class="skeleton-card"></div>
+        }
+      </div>
+    } @else {
+      <div class="products-grid">
+        @for (product of trendingProducts; track product.id) {
+          <a [routerLink]="['/product', product.id]" class="product-card glass-card" [attr.id]="'trending-' + product.id">
+            <div class="product-img-wrap">
+              <img [src]="product.imageUrl" [alt]="product.name" loading="lazy">
+              @if (product.isOnSale) {
+                <span class="badge sale">-{{ product.discountPercent }}%</span>
+              }
+              @if (product.isTrending) {
+                <span class="badge trending"><i class="fas fa-fire"></i> Hot</span>
+              }
+            </div>
+            <div class="product-info">
+              <span class="product-category">{{ product.categoryName }}</span>
+              <h3 class="product-name">{{ product.name }}</h3>
+              <div class="product-rating">
+                <span class="stars">
+                  @for (star of getStars(product.rating); track $index) {
+                    <i [class]="star"></i>
+                  }
+                </span>
+                <span class="review-count">({{ product.reviewCount }})</span>
+              </div>
+              <div class="product-price">
+                <span class="current-price">₹{{ product.price | number }}</span>
+                @if (product.originalPrice > product.price) {
+                  <span class="original-price">₹{{ product.originalPrice | number }}</span>
+                }
+              </div>
+            </div>
+          </a>
+        }
+      </div>
+    }
+    <div class="view-all-wrap">
+      <a routerLink="/products" class="btn-outline">View All Products <i class="fas fa-arrow-right"></i></a>
+    </div>
+  </div>
+</section>
+
+<section class="offers-banner">
+  <div class="container">
+    <div class="offer-grid">
+      <div class="offer-card glass-card">
+        <div class="offer-icon"><i class="fas fa-truck"></i></div>
+        <h4>Free Shipping</h4>
+        <p>On orders above ₹999</p>
+      </div>
+      <div class="offer-card glass-card">
+        <div class="offer-icon"><i class="fas fa-undo-alt"></i></div>
+        <h4>Easy Returns</h4>
+        <p>30-day return policy</p>
+      </div>
+      <div class="offer-card glass-card">
+        <div class="offer-icon"><i class="fas fa-shield-alt"></i></div>
+        <h4>Secure Payment</h4>
+        <p>100% secure checkout</p>
+      </div>
+      <div class="offer-card glass-card">
+        <div class="offer-icon"><i class="fas fa-headset"></i></div>
+        <h4>24/7 Support</h4>
+        <p>Dedicated support team</p>
+      </div>
+    </div>
+  </div>
+</section>

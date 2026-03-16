@@ -1,0 +1,87 @@
+<div class="page-wrapper">
+  <div class="container">
+    <div class="page-header">
+      <h1 class="section-title">{{ categoryName }}</h1>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" [(ngModel)]="searchQuery" (keyup.enter)="onSearch()" placeholder="Search products..." id="product-search">
+      </div>
+      <div class="filter-group">
+        <select [(ngModel)]="selectedSort" (change)="onSortChange()" id="sort-select">
+          <option value="">Sort By</option>
+          <option value="price_asc">Price: Low to High</option>
+          <option value="price_desc">Price: High to Low</option>
+          <option value="rating">Top Rated</option>
+          <option value="newest">Newest</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="shop-layout">
+      <aside class="sidebar glass-card">
+        <h3>Categories</h3>
+        <ul>
+          <li [class.active]="!selectedCategory" (click)="onCategoryChange(null)">
+            <span>All Products</span>
+          </li>
+          @for (cat of categories; track cat.id) {
+            <li [class.active]="selectedCategory === cat.id" (click)="onCategoryChange(cat.id)" [attr.id]="'filter-cat-' + cat.id">
+              <span>{{ cat.name }}</span>
+              <span class="count">{{ cat.productCount }}</span>
+            </li>
+          }
+        </ul>
+      </aside>
+
+      <main class="product-listing">
+        @if (loading) {
+          <div class="loading-grid">
+            @for (i of [1,2,3,4,5,6]; track i) {
+              <div class="skeleton-card"></div>
+            }
+          </div>
+        } @else if (products.length === 0) {
+          <div class="empty-state">
+            <i class="fas fa-search"></i>
+            <h3>No products found</h3>
+            <p>Try adjusting your search or filter criteria</p>
+          </div>
+        } @else {
+          <div class="products-grid">
+            @for (product of products; track product.id) {
+              <a [routerLink]="['/product', product.id]" class="product-card glass-card" [attr.id]="'product-' + product.id">
+                <div class="product-img-wrap">
+                  <img [src]="product.imageUrl" [alt]="product.name" loading="lazy">
+                  @if (product.isOnSale) {
+                    <span class="badge sale">-{{ product.discountPercent }}%</span>
+                  }
+                </div>
+                <div class="product-info">
+                  <span class="product-category">{{ product.categoryName }}</span>
+                  <h3 class="product-name">{{ product.name }}</h3>
+                  <div class="product-rating">
+                    <span class="stars">
+                      @for (star of getStars(product.rating); track $index) {
+                        <i [class]="star"></i>
+                      }
+                    </span>
+                    <span class="review-count">({{ product.reviewCount }})</span>
+                  </div>
+                  <div class="product-price">
+                    <span class="current-price">₹{{ product.price | number }}</span>
+                    @if (product.originalPrice > product.price) {
+                      <span class="original-price">₹{{ product.originalPrice | number }}</span>
+                    }
+                  </div>
+                </div>
+              </a>
+            }
+          </div>
+        }
+      </main>
+    </div>
+  </div>
+</div>

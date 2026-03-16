@@ -1,0 +1,58 @@
+<div class="ai-assistant-wrapper" [class.open]="isOpen">
+  <!-- Floating Button -->
+  <button class="ai-toggle-btn" (click)="toggleChat()" id="ai-assistant-toggle">
+    <i class="fas" [class.fa-magic]="!isOpen" [class.fa-times]="isOpen"></i>
+    <span class="btn-text" *ngIf="!isOpen">AI Stylist</span>
+  </button>
+
+  <!-- Chat Window -->
+  <div class="chat-window">
+    <div class="chat-header">
+      <div class="brand">
+        <i class="fas fa-gem"></i>
+        <span>LuxeAura <strong>AI Stylist</strong></span>
+      </div>
+      <button class="close-btn" (click)="toggleChat()"><i class="fas fa-times"></i></button>
+    </div>
+
+    <div class="chat-messages" #scrollMe>
+      <div *ngFor="let msg of messages" class="message-wrapper" [class.user]="msg.isUser">
+        <div class="message-bubble">
+          {{ msg.text }}
+        </div>
+        
+        <!-- Recommendations Grid -->
+        <div *ngIf="msg.recommendations && msg.recommendations.length > 0" class="recommendations-grid">
+          <a *ngFor="let p of msg.recommendations" [routerLink]="['/product', p.id]" class="rec-card" (click)="toggleChat()">
+            <img [src]="p.imageUrl" [alt]="p.name">
+            <div class="rec-info">
+              <span class="name">{{ p.name }}</span>
+              <span class="price">₹{{ p.price | number }}</span>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <div *ngIf="isTyping" class="message-wrapper">
+        <div class="message-bubble typing">
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-input-area">
+      <input 
+        type="text" 
+        [(ngModel)]="userInput" 
+        (keyup.enter)="sendMessage()" 
+        placeholder="Ask for fashion advice..."
+        id="ai-chat-input"
+      >
+      <button class="send-btn" (click)="sendMessage()" [disabled]="!userInput.trim() || isTyping">
+        <i class="fas fa-paper-plane"></i>
+      </button>
+    </div>
+  </div>
+</div>
